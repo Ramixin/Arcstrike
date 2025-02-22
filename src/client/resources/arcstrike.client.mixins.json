@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.ramixin.arcstrike.client.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ChargeTypePropertyMixin",
+    "SelectPropertiesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

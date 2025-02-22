@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.ramixin.arcstrike.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CrossbowItemMixin",
+    "PersistentProjectileEntityMixin",
+    "PlayerEntityMixin",
+    "RangedWeaponItemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
