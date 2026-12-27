@@ -1,51 +1,34 @@
 package net.ramixin.arcstrike;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.ramixin.arcstrike.items.DaggerItem;
-import net.ramixin.mixson.atp.annotations.events.MixsonEvent;
-import net.ramixin.mixson.inline.EventContext;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.resources.Identifier;
+import net.ramixin.mixson.EventContext;
+import net.ramixin.mixson.Mixson;
+import net.ramixin.mixson.enums.ErrorPolicy;
+import net.ramixin.mixson.enums.Lifetime;
 
-@SuppressWarnings("unused")
 public class ModMixson {
 
-    @MixsonEvent("items/crossbow")
-    private static void arcstrike$modifyCrossbowItemJson(EventContext<JsonElement> context) {
-        JsonElement elem = context.getFile();
-        JsonObject daggerCase = new JsonObject();
-        daggerCase.addProperty("when", "dagger");
-        JsonObject model = getDaggerModel();
-        daggerCase.add("model", model);
-        elem.getAsJsonObject().getAsJsonObject("model").getAsJsonObject("on_false").getAsJsonArray("cases").add(daggerCase);
+    public static void onInitialize() {
+        ErrorPolicy policy = getPolicy();
+
+        Mixson.registerEvent(
+                Mixson.DEFAULT_PRIORITY,
+                Lifetime.PERSISTENT,
+                policy,
+                "arcstrike - change loyalty tag - minecraft:enchantment/loyalty",
+                idx -> idx.id().equals(Identifier.parse("enchantment/loyalty")),
+                ModMixson::changeLoyaltyTag
+        );
     }
 
-    private static @NotNull JsonObject getDaggerModel() {
-        JsonObject model = new JsonObject();
-        model.addProperty("type", "minecraft:select");
-        JsonArray daggerCases = getDaggerModelCases();
-        model.add("cases", daggerCases);
-        JsonObject fallback = new JsonObject();
-        fallback.addProperty("type", "minecraft:model");
-        fallback.addProperty("model", "minecraft:item/crossbow");
-        model.add("fallback", fallback);
-        model.addProperty("property", "arcstrike:dagger_type");
-        return model;
+    private static void changeLoyaltyTag(EventContext<JsonElement> ctx) {
+        JsonObject root = ctx.getFile().getAsJsonObject();
+        root.addProperty("supported_items", "#arcstrike:enchantable/accepts_loyalty");
     }
 
-    private static @NotNull JsonArray getDaggerModelCases() {
-        JsonArray daggerCases = new JsonArray();
-        for(DaggerItem.DaggerType type : DaggerItem.DaggerType.values()) {
-            JsonObject specificCase = new JsonObject();
-            specificCase.addProperty("when", type.asString());
-            JsonObject modelInCase = new JsonObject();
-            modelInCase.addProperty("type", "minecraft:model");
-            modelInCase.addProperty("model", "arcstrike:item/crossbow_"+type.asString()+"_dagger");
-            specificCase.add("model", modelInCase);
-            daggerCases.add(specificCase);
-        }
-        return daggerCases;
+    public static ErrorPolicy getPolicy() {
+        return Arcstrike.medium().isDevEnv() ? ErrorPolicy.THROW : ErrorPolicy.LOG;
     }
-
 }

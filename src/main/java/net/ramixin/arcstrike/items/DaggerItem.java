@@ -1,62 +1,60 @@
 package net.ramixin.arcstrike.items;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.item.Item;
-import net.minecraft.item.SwordItem;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.util.StringIdentifiable;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.UseCooldown;
+import net.ramixin.arcstrike.Arcstrike;
+import net.ramixin.arcstrike.items.components.ModDataComponents;
+import net.ramixin.arcstrike.items.components.VolleyId;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
-public class DaggerItem extends SwordItem {
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
-    private final DaggerType type;
-    private final float materialAttackBonus;
+public class DaggerItem extends Item {
 
-    public DaggerItem(DaggerType type, ToolMaterial material, float attackDamage, float attackSpeed, Item.Settings settings) {
-        super(material, attackDamage, attackSpeed, settings.maxCount(1));
-        this.type = type;
-        this.materialAttackBonus = material.attackDamageBonus();
+    public DaggerItem(Properties properties) {
+        super(properties);
     }
 
-    public DaggerType getType() {
-        return type;
+    @Override
+    public void inventoryTick(@NonNull ItemStack itemStack, @NonNull ServerLevel level, @NonNull Entity owner, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(itemStack, level, owner, slot);
+        if(!(owner instanceof ServerPlayer player)) return;
+        VolleyId id = itemStack.get(ModDataComponents.VOLLEY_ID.get());
+        if(id == null) return;
+        if(player.getCooldowns().isOnCooldown(itemStack)) return;
+
+        if(!tryLoad(player.getInventory(), id, itemStack))
+            itemStack.remove(ModDataComponents.VOLLEY_ID.get());
     }
 
-    public float getMaterialAttackBonus() {
-        return materialAttackBonus;
+    public static boolean tryLoad(Inventory inventory, VolleyId id, ItemStack daggerStack) {
+        for(ItemStack inventoryStack : inventory.getNonEquipmentItems()) {
+            if(inventoryStack.get(ModDataComponents.VOLLEY_ID.get()) != id) continue;
+            ChargedProjectiles projectiles = inventoryStack.get(DataComponents.CHARGED_PROJECTILES);
+            if(projectiles != null && !projectiles.isEmpty()) return false;
+            ItemStack daggerCopy = daggerStack.copyAndClear();
+            daggerCopy.remove(ModDataComponents.VOLLEY_ID.get());
+            inventoryStack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(daggerCopy)));
+            return true;
+        }
+        return false;
     }
 
-    public enum DaggerType implements StringIdentifiable {
-
-        WOODEN("wooden"),
-        STONE("stone"),
-        IRON("iron"),
-        GOLD("golden"),
-        DIAMOND("diamond"),
-        NETHERITE("netherite"),
-
-        ;
-
-        public static final Codec<DaggerType> CODEC = StringIdentifiable.createCodec(DaggerType::values);
-        private final String name;
-
-        public static DaggerType fromString(String name) {
-            return switch (name) {
-                case "wooden" -> WOODEN;
-                case "stone" -> STONE;
-                case "iron" -> IRON;
-                case "golden" -> GOLD;
-                case "diamond" -> DIAMOND;
-                case "netherite" -> NETHERITE;
-                default -> null;
-            };
-        }
-
-        DaggerType(final String name) {
-            this.name = name;
-        }
-
-        public String asString() {
-            return this.name;
-        }
+    public static void updateCooldownComponent(ItemStack stack) {
+        UseCooldown cooldown = stack.get(DataComponents.USE_COOLDOWN);
+        if(cooldown != null) return;
+        String group = UUID.randomUUID().toString().toLowerCase();
+        stack.set(DataComponents.USE_COOLDOWN, new UseCooldown(1f, Optional.of(Arcstrike.id(group))));
     }
 }

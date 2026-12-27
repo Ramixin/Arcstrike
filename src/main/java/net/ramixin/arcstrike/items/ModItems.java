@@ -1,46 +1,45 @@
 package net.ramixin.arcstrike.items;
 
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.item.*;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ToolMaterial;
 import net.ramixin.arcstrike.Arcstrike;
 
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class ModItems {
 
-    private static final float ATTACK_SPEED = -2F;
-    public static final float ATTACK_DAMAGE_OFFSET = 0F;
-
-    public static final DaggerItem DIAMOND_DAGGER = registerItem("diamond_dagger", settings -> new DaggerItem(DaggerItem.DaggerType.DIAMOND, ToolMaterial.DIAMOND, ATTACK_DAMAGE_OFFSET, ATTACK_SPEED, settings));
-    public static final DaggerItem WOODEN_DAGGER = registerItem("wooden_dagger", settings -> new DaggerItem(DaggerItem.DaggerType.WOODEN, ToolMaterial.WOOD, ATTACK_DAMAGE_OFFSET, ATTACK_SPEED, settings));
-    public static final DaggerItem STONE_DAGGER = registerItem("stone_dagger", settings -> new DaggerItem(DaggerItem.DaggerType.STONE, ToolMaterial.STONE, ATTACK_DAMAGE_OFFSET, ATTACK_SPEED, settings));
-    public static final DaggerItem IRON_DAGGER = registerItem("iron_dagger", settings -> new DaggerItem(DaggerItem.DaggerType.IRON, ToolMaterial.IRON, ATTACK_DAMAGE_OFFSET, ATTACK_SPEED, settings));
-    public static final DaggerItem GOLDEN_DAGGER = registerItem("golden_dagger", settings -> new DaggerItem(DaggerItem.DaggerType.GOLD, ToolMaterial.GOLD, ATTACK_DAMAGE_OFFSET, ATTACK_SPEED, settings));
-    public static final DaggerItem NETHERITE_DAGGER = registerItem("netherite_dagger", settings -> new DaggerItem(DaggerItem.DaggerType.NETHERITE, ToolMaterial.NETHERITE, ATTACK_DAMAGE_OFFSET, ATTACK_SPEED, settings));
-
-
-    private static <T extends Item> T registerItem(String name, Function<Item.Settings, T> itemSupplier) {
-        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Arcstrike.id(name));
-        T item = itemSupplier.apply(new Item.Settings().registryKey(key));
-        Registry.register(Registries.ITEM, key, item);
-        return item;
+    public interface Ids {
+        ResourceKey<Item> WOODEN_DAGGER = id("wooden_dagger");
+        ResourceKey<Item> STONE_DAGGER = id("stone_dagger");
+        ResourceKey<Item> COPPER_DAGGER = id("copper_dagger");
+        ResourceKey<Item> IRON_DAGGER = id("iron_dagger");
+        ResourceKey<Item> GOLDEN_DAGGER = id("golden_dagger");
+        ResourceKey<Item> DIAMOND_DAGGER = id("diamond_dagger");
+        ResourceKey<Item> NETHERITE_DAGGER = id("netherite_dagger");
     }
 
-    public static void onInitialize() {
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(
-                fabricItemGroupEntries -> fabricItemGroupEntries.addAfter(
-                        new ItemStack(Items.NETHERITE_AXE),
-                        WOODEN_DAGGER,
-                        STONE_DAGGER,
-                        IRON_DAGGER,
-                        GOLDEN_DAGGER,
-                        DIAMOND_DAGGER,
-                        NETHERITE_DAGGER
-                ));
+    public static final Supplier<Item> WOODEN_DAGGER = register(Ids.WOODEN_DAGGER, DaggerItem::new, new Item.Properties().sword(ToolMaterial.WOOD, 1.0F, -1.2F));
+    public static final Supplier<Item> STONE_DAGGER = register(Ids.STONE_DAGGER, DaggerItem::new, new Item.Properties().sword(ToolMaterial.STONE, 0.5F, -1.2F));
+    public static final Supplier<Item> COPPER_DAGGER = register(Ids.COPPER_DAGGER, DaggerItem::new, new Item.Properties().sword(ToolMaterial.COPPER, 0.5F, -1.2F));
+    public static final Supplier<Item> IRON_DAGGER = register(Ids.IRON_DAGGER, DaggerItem::new, new Item.Properties().sword(ToolMaterial.IRON, 0F, -1.2F));
+    public static final Supplier<Item> GOLDEN_DAGGER = register(Ids.GOLDEN_DAGGER, DaggerItem::new, new Item.Properties().sword(ToolMaterial.GOLD, 1.0F, -1.2F));
+    public static final Supplier<Item> DIAMOND_DAGGER = register(Ids.DIAMOND_DAGGER, DaggerItem::new, new Item.Properties().sword(ToolMaterial.DIAMOND, -0.5F, -1.2F));
+    public static final Supplier<Item> NETHERITE_DAGGER = register(Ids.NETHERITE_DAGGER, DaggerItem::new, new Item.Properties().sword(ToolMaterial.NETHERITE, -1F, -1.2F));
 
+    public static final TagKey<Item> DAGGER_TAG = TagKey.create(Registries.ITEM, Arcstrike.DAGGER_ID);
+
+    public static void onInitialize() {}
+
+    private static <T extends Item> Supplier<T> register(ResourceKey<Item> key, Function<Item.Properties, T> constructor, Item.Properties properties) {
+        return Arcstrike.medium().register(BuiltInRegistries.ITEM, key.identifier(), () -> constructor.apply(properties.setId(key)));
+    }
+
+    private static ResourceKey<Item> id(String path) {
+        return ResourceKey.create(Registries.ITEM, Arcstrike.id(path));
     }
 }

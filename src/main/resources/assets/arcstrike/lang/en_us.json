@@ -1,0 +1,17 @@
+{
+  "item.arcstrike.diamond_dagger": "Diamond Dagger",
+  "item.arcstrike.wooden_dagger": "Wooden Dagger",
+  "item.arcstrike.stone_dagger": "Stone Dagger",
+  "item.arcstrike.copper_dagger": "Copper Dagger",
+  "item.arcstrike.iron_dagger": "Iron Dagger",
+  "item.arcstrike.golden_dagger": "Golden Dagger",
+  "item.arcstrike.netherite_dagger": "Netherite Dagger",
+
+  "enchantment.arcstrike.blade_bolt": "Blade Bolt",
+  "enchantment.arcstrike.volley": "Volley",
+  "tag.item.arcstrike.dagger": "Dagger",
+  "tag.item.arcstrike.enchantable.dagger": "Enchantable Daggers",
+
+  "arcstrike.advancements.adventure.wrong_ammo.title": "Wrong Ammo, Right Idea",
+  "arcstrike.advancements.adventure.wrong_ammo.desc": "Shoot a crossbow loaded with a dagger"
+}

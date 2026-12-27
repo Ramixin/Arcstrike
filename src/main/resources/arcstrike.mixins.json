@@ -1,15 +1,20 @@
 {
+  "package": "net.ramixin.arcstrike.mixins",
   "required": true,
   "minVersion": "0.8",
-  "package": "net.ramixin.arcstrike.mixins",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": [
-    "CrossbowItemMixin",
-    "PersistentProjectileEntityMixin",
-    "PlayerEntityMixin",
-    "RangedWeaponItemMixin"
-  ],
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ChargeMixin"
+  ],
+  "mixins": [
+    "AbstractArrowMixin",
+    "CrossbowItemChargeTypeMixin",
+    "CrossbowItemMixin"
+  ]
 }

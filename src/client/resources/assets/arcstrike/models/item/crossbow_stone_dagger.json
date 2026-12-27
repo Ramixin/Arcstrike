@@ -1,6 +1,0 @@
-{
-  "parent": "arcstrike:item/crossbow_dagger_template",
-  "textures": {
-    "dagger": "arcstrike:item/stone_dagger_crossbow"
-  }
-}
