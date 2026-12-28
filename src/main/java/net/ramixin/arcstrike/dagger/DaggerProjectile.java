@@ -6,9 +6,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
@@ -20,6 +18,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.ramixin.arcstrike.ModEnchantments;
 import net.ramixin.arcstrike.ModEntities;
 import net.ramixin.arcstrike.items.ModItems;
 import org.jspecify.annotations.NonNull;
@@ -48,7 +47,6 @@ public class DaggerProjectile extends AbstractArrow {
         this.entityData.set(DAGGER_STACK, pickupItemStack);
         if(level instanceof ServerLevel serverLevel)
             this.entityData.set(LOYALTY_LEVEL, EnchantmentHelper.getTridentReturnToOwnerAcceleration(serverLevel, pickupItemStack, this));
-
     }
 
     @Override
@@ -58,7 +56,7 @@ public class DaggerProjectile extends AbstractArrow {
         Entity currentOwner = this.getOwner();
         if(loyalty > 0 && (dealtDamage || isNoPhysics()) && currentOwner != null) {
             boolean closEnough = this.position().distanceTo(currentOwner.getEyePosition()) < currentOwner.getBbWidth() + 1.0;
-            if(closEnough && !(currentOwner instanceof Player)) {
+            if(closEnough && (!(currentOwner instanceof Player) || this.pickup == Pickup.CREATIVE_ONLY)) {
                 this.discard();
                 return;
             }
@@ -81,10 +79,18 @@ public class DaggerProjectile extends AbstractArrow {
         DamageSource source = this.damageSources().trident(this, owner == null ? this : owner);
         double damage = 1.5 * (owner instanceof Player player ? player.getAttributeValue(Attributes.ATTACK_DAMAGE) : 1);
         boolean wasHurt = entity.hurtOrSimulate(source, (float) damage);
-        if(++entitiesPierced > getPierceLevel()) {
-            if(entity.projectileReceivesSideEffectsOnHit(wasHurt))
-                this.deflect(ProjectileDeflection.REVERSE, entity, this.owner, false, new Vec3(0.02, 0.2, 0.02));
-        }
+        if(++entitiesPierced <= getPierceLevel()) return;
+        if(!entity.projectileReceivesSideEffectsOnHit(wasHurt)) return;
+
+        if(EnchantmentHelper.has(getDaggerStack(), ModEnchantments.BARBED.get()))
+            stickInEntity(entity, hitResult.getLocation());
+        else
+            deflect(ProjectileDeflection.REVERSE, entity, this.owner, false, new Vec3(0.02, 0.2, 0.02));
+
+    }
+
+    private void stickInEntity(Entity entity, Vec3 hitPosition) {
+        Vec3 velocity = this.getDeltaMovement();
     }
 
     @Override

@@ -16,12 +16,21 @@
   "anvil_cost": 0,
   "slots": [],
   "effects": {
+    "arcstrike:volley_dagger": {},
     "arcstrike:loyalty_volley_cooldown": {
       "type": "minecraft:add",
       "value": {
         "type": "minecraft:linear",
-        "base": 0.25,
-        "per_level_above_first": 0.25
+        "base": 0,
+        "per_level_above_first": -0.25
+      }
+    },
+    "arcstrike:volley_cooldown": {
+      "type": "minecraft:add",
+      "value": {
+        "type": "minecraft:linear",
+        "base": -0.50,
+        "per_level_above_first": -0.25
       }
     }
   }

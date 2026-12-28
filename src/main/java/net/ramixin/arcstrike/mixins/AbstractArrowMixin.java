@@ -14,7 +14,6 @@ import net.ramixin.arcstrike.items.DaggerItem;
 import net.ramixin.arcstrike.items.components.ModDataComponents;
 import net.ramixin.arcstrike.items.components.VolleyId;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.List;
@@ -32,17 +31,21 @@ public class AbstractArrowMixin {
             if(volleyId == null) break block;
             List<UUID> entitiesHit = dagger.getEntitiesHit();
             if(entitiesHit.isEmpty()) break block;
-            if(!EnchantmentHelper.has(itemStack, ModEnchantments.LOYALTY_VOLLEY_COOLDOWN.get())) break block;
-            float loyaltyReloadModifier = ModEnchantments.getLoyaltyVolleyReloadTimeModifier(itemStack, player);
-            int cooldownTime = (int) (20 * 8 * loyaltyReloadModifier);
+            if(!EnchantmentHelper.has(itemStack, ModEnchantments.VOLLEY_DAGGER.get())) break block;
 
-            if(dagger.isLoyaltyActive()) {
+            float reloadModifier;
+            if(dagger.isLoyaltyActive())
+                reloadModifier = ModEnchantments.getLoyaltyVolleyReloadTimeModifier(itemStack, player);
+            else
+                reloadModifier = ModEnchantments.getVolleyReloadTimeModifier(itemStack, player);
+
+            int cooldownTime = (int) (20 * 8 * reloadModifier);
+            if(cooldownTime > 0) {
                 DaggerItem.updateCooldownComponent(itemStack);
                 player.getCooldowns().addCooldown(itemStack, cooldownTime);
                 return original.call(instance, itemStack);
             } else if(DaggerItem.tryLoad(player.getInventory(), volleyId, itemStack))
                 return true;
-
         }
 
         itemStack.remove(ModDataComponents.VOLLEY_ID.get());

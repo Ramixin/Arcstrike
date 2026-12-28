@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ChargedProjectiles;
@@ -41,6 +42,7 @@ public class DaggerItem extends Item {
     public static boolean tryLoad(Inventory inventory, VolleyId id, ItemStack daggerStack) {
         for(ItemStack inventoryStack : inventory.getNonEquipmentItems()) {
             if(inventoryStack.get(ModDataComponents.VOLLEY_ID.get()) != id) continue;
+            if(!(inventoryStack.getItem() instanceof CrossbowItem)) continue;
             ChargedProjectiles projectiles = inventoryStack.get(DataComponents.CHARGED_PROJECTILES);
             if(projectiles != null && !projectiles.isEmpty()) return false;
             ItemStack daggerCopy = daggerStack.copyAndClear();
